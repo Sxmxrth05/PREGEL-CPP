@@ -1,0 +1,26 @@
+# Exclude host-installed dependencies — the Dockerfile runs `npm install`
+# inside the container, so the host's node_modules must never be sent to
+# the Docker build daemon. On Windows, npm creates reparse-point symlinks
+# inside node_modules/.bin that are not valid file requests for the
+# daemon, causing "invalid file request node_modules/.bin/..." errors.
+node_modules
+
+# Build output — rebuilt inside the container
+dist
+
+# Git history — not needed in the image
+.git
+.gitignore
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local env overrides (secrets must not leak into the image)
+.env
+.env.local
+.env.*.local
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db

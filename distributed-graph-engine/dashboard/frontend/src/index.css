@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* Signal Cyan design tokens -- doc_file/ui-ux-brief.md Section 3 (locked). */
+@theme {
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-canvas: #0a0a0b;
+  --color-surface: #131316;
+  --color-surface-raised: #1a1a1e;
+  --color-border: #232328;
+  --color-text-primary: #ededef;
+  --color-text-muted: #8e8e93;
+
+  --color-accent: #3fd0e0;
+
+  --color-w1: #5b8def;
+  --color-w2: #4fb87a;
+  --color-w3: #e0a94f;
+  --color-w4: #9b7fe0;
+
+  --color-healthy: #3fae6e;
+  --color-warning: #e0a83f;
+  --color-critical: #e0503f;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+/* Thin, dark-mode-native scrollbars -- default browser chrome reads as
+   default-browser-chrome, not "systems console". */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-surface);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}

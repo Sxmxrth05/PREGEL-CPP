@@ -1,0 +1,61 @@
+# One-command local stack: `docker compose up --build` per
+# doc_file/implementation.md Step 7.1. Brings up MongoDB, the Node/Express
+# bridge, and the React dashboard (served via nginx). The C++ engine is
+# deliberately NOT part of the `up` set -- see engine's comment below and
+# Dockerfile's for why -- run it on demand with:
+#   docker compose run --rm engine ./pregel_bsp_demo 20000 4 5
+#   docker compose run --rm engine ./pregel_net_demo 4 15 60
+#   docker compose run --rm engine ./pregel_master 20000 4 4
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./dashboard/backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 5000
+      MONGODB_URI: mongodb://mongo:27017/pregel_cpp
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build:
+      context: ./dashboard/frontend
+      args:
+        # Reachable from the *browser*, not from inside the compose
+        # network -- must be the host-mapped backend port, not
+        # http://backend:5000 (containers can't resolve each other's
+        # service names from the user's browser).
+        VITE_API_URL: http://localhost:5000
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+  # No `restart` policy and not started by a plain `up`: every binary here
+  # forks its own worker *processes* internally (fork(), not separate
+  # containers -- see README.md's Phase 2-4 architecture notes) and exits
+  # once its run completes, so it's a one-shot job container, not a
+  # long-lived service. `docker compose up` will still build it, just
+  # won't run it automatically.
+  engine:
+    build: .
+    profiles: ["tools"]
+
+volumes:
+  mongo-data:

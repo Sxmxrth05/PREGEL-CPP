@@ -1,0 +1,24 @@
+# Exclude host-installed dependencies — the Dockerfile runs `npm install`
+# inside the container, so the host's node_modules must never be sent to
+# the Docker build daemon.
+node_modules
+
+# Git history — not needed in the image
+.git
+.gitignore
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local env overrides (secrets must not leak into the image)
+.env
+.env.local
+.env.*.local
+
+# Dev / test files — not needed in the production image
+test
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
